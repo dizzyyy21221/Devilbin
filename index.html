@@ -397,7 +397,10 @@
 
     <script>
         // API configuration
-        const API_BASE = 'http://localhost:3000/api'; // Change this to your backend URL
+      // Automatically detect if we're in development or production
+const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:3000/api'
+  : '/api'; // Use relative path in production  // Change this to your backend URL
         
         // Global state
         let currentUser = null;
@@ -855,4 +858,5 @@
         init();
     </script>
 </body>
+
 </html>
