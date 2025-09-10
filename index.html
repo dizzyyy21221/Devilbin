@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devilbin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #000;
+            color: #ff0000;
+            padding: 20px;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-top: 10px;
+        }
+        
+        .site-title {
+            font-size: 14px;
+            color: #ff0000;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+        
+        .nav a {
+            color: #ff0000;
+            text-decoration: none;
+            font-size: 13px;
+            text-transform: lowercase;
+            transition: color 0.3s;
+        }
+        
+        .nav a:hover, .nav a.active {
+            color: #fff;
+            text-shadow: 0 0 5px #ff0000;
+        }
+        
+        .ascii-art {
+            text-align: center;
+            white-space: pre;
+            font-family: monospace;
+            line-height: 1.2;
+            margin: 0 auto 20px;
+            color: #ff0000;
+            max-width: 100%;
+            overflow-x: auto;
+            font-size: 9px;
+        }
+        
+        .main-content {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            min-height: 400px;
+        }
+        
+        .devilbin-link {
+            font-size: 20px;
+            color: #ff0000;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .devilbin-link:hover {
+            color: #fff;
+            text-shadow: 0 0 10px #ff0000;
+        }
+        
+        .telegram-channel {
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .telegram-channel a {
+            color: #ff0000;
+            text-decoration: none;
+        }
+        
+        .telegram-channel a:hover {
+            text-decoration: underline;
+        }
+        
+        .stats {
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+        
+        .pagination a {
+            color: #ff0000;
+            text-decoration: none;
+            padding: 6px 12px;
+            border: 1px solid #ff0000;
+            border-radius: 3px;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        
+        .pagination a:hover, .pagination a.active {
+            background-color: #ff0000;
+            color: #000;
+        }
+        
+        .content-section {
+            display: none;
+            margin-top: 20px;
+            text-align: left;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+        }
+        
+        .content-section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+            position: relative;
+        }
+        
+        .content-section.exiting {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        
+        .paste-form {
+            margin-top: 20px;
+        }
+        
+        .paste-form textarea {
+            width: 100%;
+            background-color: #111;
+            color: #ff0000;
+            border: 1px solid #333;
+            padding: 10px;
+            margin-bottom: 10px;
+            resize: vertical;
+            min-height: 200px;
+        }
+        
+        .paste-form button {
+            background-color: #ff0000;
+            color: #000;
+            border: none;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .paste-form button:hover {
+            background-color: #fff;
+        }
+        
+        .paste-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+        
+        .paste-list li {
+            border-bottom: 1px solid #333;
+            padding: 10px 0;
+        }
+        
+        .paste-list a {
+            color: #ff0000;
+            text-decoration: none;
+        }
+        
+        .paste-list a:hover {
+            text-decoration: underline;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #444;
+            font-size: 12px;
+            border-top: 1px solid #333;
+            padding-top: 20px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px;
+            background-color: #222;
+            border: 1px solid #ff0000;
+            color: #ff0000;
+            border-radius: 5px;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        @media (max-width: 768px) {
+            .ascii-art {
+                font-size: 6px;
+            }
+            
+            .nav {
+                gap: 10px;
+            }
+            
+            .nav a {
+                font-size: 12px;
+            }
+            
+            .devilbin-link {
+                font-size: 18px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .ascii-art {
+                font-size: 4px;
+            }
+            
+            .nav {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="notification" class="notification"></div>
+    
+    <div class="header">
+        <div class="site-title">devilbin</div>
+        <div class="nav">
+            <a href="#" class="nav-link active" data-target="home">home</a>
+            <a href="#" class="nav-link" data-target="add-paste">add paste</a>
+            <a href="#" class="nav-link" data-target="hall">hall of loosers</a>
+            <a href="#" class="nav-link" data-target="signup">sign up</a>
+            <a href="#" class="nav-link" data-target="login">login</a>
+            <a href="#" class="nav-link" data-target="profile" id="profile-link" style="display: none;">profile</a>
+            <a href="#" class="nav-link" id="logout-link" style="display: none;">logout</a>
+        </div>
+    </div>
+    
+    <div class="ascii-art">
+⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣤⣴⣶⣶⣾⣶⣷⣾⣶⣶⣦⣤⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠈⠉⠉⠁⠀⠀⠀⠀⠀⠈⠉⠉⠙⠛⠿⢿⣿⣿⣶⣄⣸⡆⠀⠀⠀⠀⠀⠀⢀⣼
+⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⣿⣿⣿⣧⡀⠀⠀⠀⢀⣤⣿⡟
+⠈⢻⣷⣦⣄⡀⠀⠀⠀⠐⢄⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣠⣴⣾⣿⣿⣿⣿⣿⣦⣶⣾⡿⣿⣿⠃
+⠀⠀⢻⡏⠛⢿⣶⣄⠀⠀⠈⢳⡄⠀⠀⠀⠀⠴⡿⠿⠿⠛⢋⣿⣿⣿⠇⠹⣿⣿⣿⣤⣾⣿⠏⠀
+⠀⠀⠘⣿⢦⡀⠙⣿⣷⣄⠀⠈⣿⡄⠀⠀⠀⠀⠀⠀⢀⣠⣾⣿⣿⠏⠀⠀⢹⣿⣿⣿⣿⠏⠀⠀
+⠀⠀⠀⠻⠀⠻⡄⠸⣿⣿⣷⣴⣿⡇⠀⠀⠀⠠⣴⣶⣿⣿⣿⠟⠁⠀⠀⠀⠘⣿⣿⣿⠃⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠹⢸⣿⡟⠻⢿⡿⠁⠀⠀⠀⠀⠈⠛⠛⠋⠁⠀⠀⠀⠀⠀⢠⣿⣿⣿⡆⠀⠀⠀
+⠀⠀⠀⢰⡄⠀⠀⢸⣿⠀⠀⠀⠁⠰⠶⣾⣷⣶⡦⣤⣀⠀⠀⠀⠀⠀⠀⠀⠸⠛⣱⣿⠇⠀⠀⠀
+⠀⠀⠀⠀⢻⣷⣤⣼⣿⠀⠀⠀⠀⠀⠀⠙⢿⣿⣷⣤⣽⣿⣶⣤⣄⣀⣀⣆⣤⣾⡿⠃⠀⠀⠀⠀
+⠀⠀⠀⠀⠸⣿⣿⠙⢿⡄⠀⠀⠀⠀⠀⠀⠈⠙⠿⡿⠟⠛⠛⠛⠛⠛⢻⣿⡿⠋⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⣿⣿⠀⠀⠁⠀⢷⣄⡀⠀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀⠀⢸⣿⡀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠸⣿⡇⠀⠀⠀⠸⣿⣿⣷⣶⣶⣶⣶⠟⠉⠈⣦⣀⡀⠀⠈⣿⣧⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⢻⣿⡀⠀⠀⠀⢻⣿⣀⡀⠀⢻⣿⠟⠒⠲⠾⢿⣿⡿⠿⠟⠋⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠻⣷⣄⢠⡀⠀⢿⡏⠀⠀⢈⡅⣾⠀⠀⣠⠘⠛⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠙⢿⣾⡇⠀⠈⢷⣤⣶⣿⣃⢸⣷⣾⣿⠂⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣸⡗⠀⠀⠈⠻⠛⠛⠉⣩⣿⣿⠏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣿⣧⣀⣀⣀⣠⣤⣶⣿⡿⠛⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠴⡿⢿⠿⠿⠿⠟⠛⠋⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀
+    </div>
+    
+    <div class="main-content">
+        <a href="https://netcry.neocities.org/" class="devilbin-link">DEVILBIN</a>
+        
+        <div class="telegram-channel">
+            Join our Telegram: <a href="https://t.me/rscnt223" target="_blank">@rscnt223</a>
+        </div>
+        
+        <!-- Home Section -->
+        <div id="home" class="content-section active">
+            <div class="stats">
+                Total pastes: <span id="paste-count">0</span>
+            </div>
+            
+            <div class="paste-list" id="home-paste-list">
+                <!-- Paste list will be populated by backend -->
+            </div>
+            
+            <div class="pagination" id="pagination">
+                <a href="#" id="prev-page">&laquo;</a>
+                <a href="#" class="active">1</a>
+                <a href="#">2</a>
+                <a href="#">3</a>
+                <a href="#">4</a>
+                <a href="#">5</a>
+                <a href="#" id="next-page">&raquo;</a>
+            </div>
+        </div>
+        
+        <!-- Add Paste Section -->
+        <div id="add-paste" class="content-section">
+            <h3>Create New Paste</h3>
+            <form class="paste-form" id="paste-form">
+                <input type="text" id="paste-title" placeholder="Paste title (optional)" style="width: 100%; padding: 8px; margin-bottom: 10px; background: #111; color: #ff0000; border: 1px solid #333;">
+                <textarea id="paste-content" placeholder="Paste your content here..." required></textarea>
+                <div>
+                    <label>
+                        <input type="checkbox" id="is-public" checked> 
+                        Public paste
+                    </label>
+                </div>
+                <button type="submit">Create Paste</button>
+            </form>
+        </div>
+        
+        <!-- Hall of Loosers Section -->
+        <div id="hall" class="content-section">
+            <h3>Hall of Loosers</h3>
+            <div class="paste-list" id="looser-list">
+                <!-- Looser pastes will be populated by backend -->
+            </div>
+        </div>
+        
+        <!-- Sign Up Section -->
+        <div id="signup" class="content-section">
+            <h3>Create Account</h3>
+            <form class="paste-form" id="signup-form">
+                <input type="text" id="signup-username" placeholder="Username" required style="width: 100%; padding: 8px; margin-bottom: 10px; background: #111; color: #ff0000; border: 1px solid #333;">
+                <input type="password" id="signup-password" placeholder="Password" required style="width: 100%; padding: 8px; margin-bottom: 10px; background: #111; color: #ff0000; border: 1px solid #333;">
+                <input type="email" id="signup-email" placeholder="Email (optional)" style="width: 100%; padding: 8px; margin-bottom: 10px; background: #111; color: #ff0000; border: 1px solid #333;">
+                <button type="submit">Sign Up</button>
+            </form>
+        </div>
+        
+        <!-- Login Section -->
+        <div id="login" class="content-section">
+            <h3>Login</h3>
+            <form class="paste-form" id="login-form">
+                <input type="text" id="login-username" placeholder="Username" required style="width: 100%; padding: 8px; margin-bottom: 10px; background: #111; color: #ff0000; border: 1px solid #333;">
+                <input type="password" id="login-password" placeholder="Password" required style="width: 100%; padding: 8px; margin-bottom: 10px; background: #111; color: #ff0000; border: 1px solid #333;">
+                <button type="submit">Login</button>
+            </form>
+        </div>
+        
+        <!-- Profile Section -->
+        <div id="profile" class="content-section">
+            <h3>User Profile</h3>
+            <div id="profile-info">
+                <p>Please log in to view your profile.</p>
+            </div>
+            <div id="user-pastes" style="margin-top: 20px;">
+                <h4>Your Pastes</h4>
+                <div class="paste-list" id="user-paste-list">
+                    <!-- User pastes will be populated by backend after login -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        devilbin &copy; 2025
+    </div>
+
+    <script>
+        // API configuration
+        const API_BASE = 'http://localhost:3000/api'; // Change this to your backend URL
+        
+        // Global state
+        let currentUser = null;
+        let currentPage = 1;
+        let totalPages = 1;
+        
+        // DOM elements
+        const notificationEl = document.getElementById('notification');
+        const profileLink = document.getElementById('profile-link');
+        const logoutLink = document.getElementById('logout-link');
+        const pasteCountEl = document.getElementById('paste-count');
+        const homePasteList = document.getElementById('home-paste-list');
+        const looserList = document.getElementById('looser-list');
+        const userPasteList = document.getElementById('user-paste-list');
+        const profileInfo = document.getElementById('profile-info');
+        const paginationEl = document.getElementById('pagination');
+        const prevPageBtn = document.getElementById('prev-page');
+        const nextPageBtn = document.getElementById('next-page');
+        
+        // Notification system
+        function showNotification(message, isError = false) {
+            notificationEl.textContent = message;
+            notificationEl.style.borderColor = isError ? '#ff0000' : '#00ff00';
+            notificationEl.classList.add('show');
+            
+            setTimeout(() => {
+                notificationEl.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Navigation functionality with animations
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const target = this.getAttribute('data-target');
+                const currentActive = document.querySelector('.content-section.active');
+                
+                // If clicking the same link, do nothing
+                if (this.classList.contains('active')) return;
+                
+                // Remove active class from all links
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Animation: fade out current section
+                if (currentActive) {
+                    currentActive.classList.add('exiting');
+                    
+                    setTimeout(() => {
+                        currentActive.classList.remove('active', 'exiting');
+                        
+                        // Show new section with fade in animation
+                        const newSection = document.getElementById(target);
+                        newSection.classList.add('active');
+                        
+                        // Load data for the section if needed
+                        if (target === 'home') loadPastes();
+                        else if (target === 'hall') loadLoosers();
+                        else if (target === 'profile' && currentUser) loadUserPastes();
+                    }, 300);
+                }
+            });
+        });
+        
+        // Logout functionality
+        logoutLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            currentUser = null;
+            localStorage.removeItem('devilbin_user');
+            updateUIForAuthState();
+            showNotification('Logged out successfully');
+            document.querySelector('.nav-link[data-target="home"]').click();
+        });
+        
+        // Update UI based on authentication state
+        function updateUIForAuthState() {
+            if (currentUser) {
+                document.querySelector('.nav-link[data-target="login"]').style.display = 'none';
+                document.querySelector('.nav-link[data-target="signup"]').style.display = 'none';
+                profileLink.style.display = 'block';
+                logoutLink.style.display = 'block';
+            } else {
+                document.querySelector('.nav-link[data-target="login"]').style.display = 'block';
+                document.querySelector('.nav-link[data-target="signup"]').style.display = 'block';
+                profileLink.style.display = 'none';
+                logoutLink.style.display = 'none';
+            }
+        }
+        
+        // Load pastes for home page
+        async function loadPastes(page = 1) {
+            try {
+                const response = await fetch(`${API_BASE}/pastes?page=${page}&limit=10`);
+                if (!response.ok) throw new Error('Failed to fetch pastes');
+                
+                const data = await response.json();
+                
+                pasteCountEl.textContent = data.total;
+                currentPage = data.page;
+                totalPages = data.totalPages;
+                
+                homePasteList.innerHTML = '';
+                
+                if (data.pastes.length === 0) {
+                    homePasteList.innerHTML = '<p>No pastes yet. Be the first to create one!</p>';
+                    return;
+                }
+                
+                data.pastes.forEach(paste => {
+                    const listItem = document.createElement('li');
+                    const link = document.createElement('a');
+                    link.href = `#${paste.paste_id}`;
+                    link.textContent = `${paste.title} - ${new Date(paste.created_at).toLocaleDateString()}`;
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        viewPaste(paste.paste_id);
+                    });
+                    
+                    listItem.appendChild(link);
+                    homePasteList.appendChild(listItem);
+                });
+                
+                // Update pagination
+                updatePagination();
+            } catch (error) {
+                console.error('Error loading pastes:', error);
+                homePasteList.innerHTML = '<p>Failed to load pastes. Make sure the backend is running.</p>';
+            }
+        }
+        
+        // Update pagination controls
+        function updatePagination() {
+            paginationEl.innerHTML = '';
+            
+            // Previous button
+            const prevLink = document.createElement('a');
+            prevLink.href = '#';
+            prevLink.innerHTML = '&laquo;';
+            if (currentPage > 1) {
+                prevLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    loadPastes(currentPage - 1);
+                });
+            } else {
+                prevLink.style.opacity = '0.5';
+                prevLink.style.pointerEvents = 'none';
+            }
+            paginationEl.appendChild(prevLink);
+            
+            // Page numbers
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, startPage + 4);
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const pageLink = document.createElement('a');
+                pageLink.href = '#';
+                pageLink.textContent = i;
+                if (i === currentPage) {
+                    pageLink.classList.add('active');
+                } else {
+                    pageLink.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        loadPastes(i);
+                    });
+                }
+                paginationEl.appendChild(pageLink);
+            }
+            
+            // Next button
+            const nextLink = document.createElement('a');
+            nextLink.href = '#';
+            nextLink.innerHTML = '&raquo;';
+            if (currentPage < totalPages) {
+                nextLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    loadPastes(currentPage + 1);
+                });
+            } else {
+                nextLink.style.opacity = '0.5';
+                nextLink.style.pointerEvents = 'none';
+            }
+            paginationEl.appendChild(nextLink);
+        }
+        
+        // Load loosers for hall of loosers
+        async function loadLoosers() {
+            try {
+                const response = await fetch(`${API_BASE}/loosers`);
+                if (!response.ok) throw new Error('Failed to fetch loosers');
+                
+                const loosers = await response.json();
+                
+                looserList.innerHTML = '';
+                
+                if (loosers.length === 0) {
+                    looserList.innerHTML = '<p>No loosers yet. Maybe you\'ll be the first!</p>';
+                    return;
+                }
+                
+                loosers.forEach(paste => {
+                    const listItem = document.createElement('li');
+                    const link = document.createElement('a');
+                    link.href = `#${paste.paste_id}`;
+                    link.textContent = `${paste.title} - ${new Date(paste.created_at).toLocaleDateString()}`;
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        viewPaste(paste.paste_id);
+                    });
+                    
+                    listItem.appendChild(link);
+                    looserList.appendChild(listItem);
+                });
+            } catch (error) {
+                console.error('Error loading loosers:', error);
+                looserList.innerHTML = '<p>Failed to load hall of loosers. Make sure the backend is running.</p>';
+            }
+        }
+        
+        // View a specific paste
+        async function viewPaste(pasteId) {
+            try {
+                const response = await fetch(`${API_BASE}/pastes/${pasteId}`);
+                if (!response.ok) throw new Error('Failed to fetch paste');
+                
+                const paste = await response.json();
+                
+                // Create a modal or new page to display the paste
+                const pasteView = document.createElement('div');
+                pasteView.style.position = 'fixed';
+                pasteView.style.top = '0';
+                pasteView.style.left = '0';
+                pasteView.style.width = '100%';
+                pasteView.style.height = '100%';
+                pasteView.style.backgroundColor = 'rgba(0, 0, 0, 0.9)';
+                pasteView.style.color = '#ff0000';
+                pasteView.style.padding = '20px';
+                pasteView.style.overflow = 'auto';
+                pasteView.style.zIndex = '1000';
+                
+                const title = document.createElement('h3');
+                title.textContent = paste.title;
+                title.style.marginBottom = '20px';
+                title.style.textAlign = 'center';
+                
+                const content = document.createElement('pre');
+                content.textContent = paste.content;
+                content.style.whiteSpace = 'pre-wrap';
+                content.style.wordWrap = 'break-word';
+                
+                const closeButton = document.createElement('button');
+                closeButton.textContent = 'Close';
+                closeButton.style.position = 'fixed';
+                closeButton.style.top = '10px';
+                closeButton.style.right = '10px';
+                closeButton.style.background = '#ff0000';
+                closeButton.style.color = '#000';
+                closeButton.style.border = 'none';
+                closeButton.style.padding = '5px 10px';
+                closeButton.style.cursor = 'pointer';
+                closeButton.addEventListener('click', () => {
+                    document.body.removeChild(pasteView);
+                });
+                
+                pasteView.appendChild(closeButton);
+                pasteView.appendChild(title);
+                pasteView.appendChild(content);
+                document.body.appendChild(pasteView);
+            } catch (error) {
+                console.error('Error loading paste:', error);
+                showNotification('Failed to load paste', true);
+            }
+        }
+        
+        // Form submission handlers
+        document.getElementById('paste-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('paste-title').value || 'Untitled';
+            const content = document.getElementById('paste-content').value;
+            const isPublic = document.getElementById('is-public').checked;
+            
+            if (!content) {
+                showNotification('Paste content cannot be empty', true);
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/pastes`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        title,
+                        content,
+                        isPublic,
+                        userId: currentUser?.id || null
+                    })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to create paste');
+                }
+                
+                const result = await response.json();
+                showNotification('Paste created successfully!');
+                this.reset();
+                loadPastes(); // Reload the paste list
+            } catch (error) {
+                console.error('Error creating paste:', error);
+                showNotification(error.message, true);
+            }
+        });
+        
+        document.getElementById('signup-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('signup-username').value;
+            const password = document.getElementById('signup-password').value;
+            const email = document.getElementById('signup-email').value || null;
+            
+            if (!username || !password) {
+                showNotification('Username and password are required', true);
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password, email })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to create account');
+                }
+                
+                showNotification('Account created successfully! Please log in.');
+                this.reset();
+                // Switch to login tab
+                document.querySelector('.nav-link[data-target="login"]').click();
+            } catch (error) {
+                console.error('Error creating account:', error);
+                showNotification(error.message, true);
+            }
+        });
+        
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (!username || !password) {
+                showNotification('Username and password are required', true);
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to log in');
+                }
+                
+                const result = await response.json();
+                currentUser = result;
+                
+                // Save user to localStorage
+                localStorage.setItem('devilbin_user', JSON.stringify(currentUser));
+                
+                showNotification('Logged in successfully!');
+                this.reset();
+                
+                // Update UI for logged in user
+                updateUIForAuthState();
+                
+                // Switch to profile tab
+                document.querySelector('.nav-link[data-target="profile"]').click();
+            } catch (error) {
+                console.error('Error logging in:', error);
+                showNotification(error.message, true);
+            }
+        });
+        
+        // Load user pastes for profile page
+        async function loadUserPastes() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/user/${currentUser.id}/pastes`);
+                if (!response.ok) throw new Error('Failed to fetch user pastes');
+                
+                const pastes = await response.json();
+                
+                userPasteList.innerHTML = '';
+                
+                if (pastes.length === 0) {
+                    userPasteList.innerHTML = '<p>You haven\'t created any pastes yet.</p>';
+                } else {
+                    pastes.forEach(paste => {
+                        const listItem = document.createElement('li');
+                        const link = document.createElement('a');
+                        link.href = `#${paste.paste_id}`;
+                        link.textContent = `${paste.title} - ${new Date(paste.created_at).toLocaleDateString()}`;
+                        link.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            viewPaste(paste.paste_id);
+                        });
+                        
+                        listItem.appendChild(link);
+                        userPasteList.appendChild(listItem);
+                    });
+                }
+                
+                // Update profile info
+                profileInfo.innerHTML = `
+                    <p>Username: ${currentUser.username}</p>
+                    <p>Email: ${currentUser.email || 'Not provided'}</p>
+                    <p>Member since: ${new Date(currentUser.created_at).toLocaleDateString()}</p>
+                `;
+            } catch (error) {
+                console.error('Error loading user pastes:', error);
+                userPasteList.innerHTML = '<p>Failed to load your pastes.</p>';
+            }
+        }
+        
+        // Initialize
+        function init() {
+            // Check if user is logged in
+            const savedUser = localStorage.getItem('devilbin_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUIForAuthState();
+            }
+            
+            // Load initial data
+            loadPastes();
+        }
+        
+        // Start the application
+        init();
+    </script>
+</body>
+</html>
